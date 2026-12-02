@@ -119,6 +119,7 @@ export function OverviewPage({
 }: OverviewPageProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const detectionFrameRef = useRef<HTMLDivElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const trackingTimeoutRef = useRef<number | null>(null);
   const trackingActiveRef = useRef(false);
@@ -160,6 +161,15 @@ export function OverviewPage({
         ? "Хорошее"
         : "Низкое"
     : "Ожидание";
+
+  useEffect(() => {
+    function syncFullscreenState() {
+      setFullscreen(document.fullscreenElement === detectionFrameRef.current);
+    }
+
+    document.addEventListener("fullscreenchange", syncFullscreenState);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreenState);
+  }, []);
 
   useEffect(() => {
     if (!detection) {
@@ -315,13 +325,19 @@ export function OverviewPage({
   }
 
   async function toggleFullscreen() {
-    if (document.fullscreenElement) {
-      await document.exitFullscreen();
-      setFullscreen(false);
-      return;
+    const frameElement = detectionFrameRef.current;
+    if (!frameElement) return;
+
+    try {
+      if (document.fullscreenElement === frameElement) {
+        await document.exitFullscreen();
+      } else {
+        await frameElement.requestFullscreen();
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Не удалось изменить размер камеры";
+      setCameraError(message);
     }
-    await document.documentElement.requestFullscreen();
-    setFullscreen(true);
   }
 
   function toggleDetectionSound() {
@@ -659,10 +675,11 @@ export function OverviewPage({
               className="icon-button fullscreen-toggle"
               type="button"
               onClick={() => void toggleFullscreen()}
-              aria-label={fullscreen ? "Выйти из полноэкранного режима" : "Полноэкранный режим"}
-              title={fullscreen ? "Выйти из полноэкранного режима" : "Полноэкранный режим"}
+              aria-label={fullscreen ? "Вернуть камеру в окно" : "Развернуть камеру на весь экран"}
+              title={fullscreen ? "Вернуть камеру в окно" : "Развернуть камеру на весь экран"}
             >
               {fullscreen ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
+              <span>{fullscreen ? "Свернуть" : "На весь экран"}</span>
             </button>
           </div>
 
@@ -682,10 +699,11 @@ export function OverviewPage({
         ) : null}
 
         <div
+          ref={detectionFrameRef}
           className={`video-frame detection-frame ${portraitCamera ? "detection-frame--portrait" : ""}`}
           style={{ aspectRatio: frameAspectRatio }}
           aria-label="Изображение с веб-камеры и рамки обнаруженных людей"
-          role="img"
+          role="group"
         >
           <video className="detection-video" ref={videoRef} muted playsInline onLoadedMetadata={updateVideoAspectRatio} onResize={updateVideoAspectRatio} />
           {detection?.frame_image ? <img className="detection-image" src={detection.frame_image} alt="" /> : null}
@@ -694,6 +712,18 @@ export function OverviewPage({
             <span className="frame-size">
               {frame.width} × {frame.height}
             </span>
+          ) : null}
+          {fullscreen ? (
+            <button
+              className="fullscreen-exit-button"
+              type="button"
+              onClick={() => void toggleFullscreen()}
+              aria-label="Вернуть камеру в окно"
+              title="Вернуть камеру в окно"
+            >
+              <Minimize2 aria-hidden="true" />
+              <span>Свернуть</span>
+            </button>
           ) : null}
           {displayDetections.map((item, index) => {
             const width = frame?.width || 1;

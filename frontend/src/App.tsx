@@ -60,7 +60,9 @@ import type {
 } from "./types";
 import { canWrite } from "./utils/format";
 
-const FRONTEND_ONLY_MODE = new URLSearchParams(window.location.search).get("ui-preview") === "1";
+const FRONTEND_ONLY_MODE =
+  import.meta.env.VITE_FRONTEND_ONLY === "true" ||
+  new URLSearchParams(window.location.search).get("ui-preview") === "1";
 
 const defaultEmbeddingPayload = {
   embedding_model: "buffalo_l",

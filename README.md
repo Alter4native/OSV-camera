@@ -97,6 +97,18 @@ npm run build
 npm run dev
 ```
 
+Frontend-only demo (no backend or AI service required):
+
+```powershell
+cd .\frontend
+npm install
+npm run dev:mock
+```
+
+The preview opens without a login and uses sample data. It does not call backend/AI
+services, and changes are not saved. Use `npm run dev` to connect the frontend to the
+backend and AI service instead. Vercel preview can also be opened with `?ui-preview=1`.
+
 Vercel frontend deployment:
 
 ```text
