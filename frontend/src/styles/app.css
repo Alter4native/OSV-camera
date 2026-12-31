@@ -2559,6 +2559,12 @@ textarea:hover {
   min-width: 42px;
 }
 
+.fullscreen-toggle {
+  width: auto;
+  min-width: max-content;
+  padding-inline: 12px;
+}
+
 .sound-toggle-button.is-enabled {
   color: #17694f;
   background: #eff6f2;
@@ -3460,7 +3466,7 @@ textarea:hover {
 
   .live-controls__buttons {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 40px 40px 40px;
+    grid-template-columns: minmax(0, 1fr) max-content;
     gap: 6px;
   }
 
@@ -3472,30 +3478,30 @@ textarea:hover {
   }
 
   .camera-toggle {
-    grid-column: 1;
+    grid-column: 1 / -1;
     grid-row: 1;
   }
 
   .tracking-toggle {
-    grid-column: 1 / -1;
+    grid-column: 1;
     grid-row: 2;
   }
 
   .sound-toggle-button {
-    grid-column: 2;
-    grid-row: 1;
+    grid-column: 1;
+    grid-row: 3;
   }
 
   .camera-flip-button {
-    grid-column: 3;
-    grid-row: 1;
+    grid-column: 2;
+    grid-row: 3;
   }
 
-  .fullscreen-toggle {
-    grid-column: 4;
-    grid-row: 1;
-    width: 40px;
-    min-width: 40px;
+  .live-controls__buttons .fullscreen-toggle {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: max-content;
+    padding-inline: 10px;
   }
 
   .detection-count {
@@ -3676,4 +3682,47 @@ textarea:hover {
 :root[data-theme="dark"] .preview-mode-banner__indicator {
   background: var(--lime);
   box-shadow: 0 0 0 4px rgba(183, 243, 107, 0.12);
+}
+
+.detection-frame:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  aspect-ratio: auto !important;
+  background: #0b1114;
+  border: 0;
+  border-radius: 0;
+}
+
+.detection-frame:fullscreen .detection-image,
+.detection-frame:fullscreen .detection-video {
+  object-fit: contain;
+}
+
+.fullscreen-exit-button {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 9px 13px;
+  color: #f7faf9;
+  background: rgba(12, 21, 28, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 10px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.fullscreen-exit-button:hover {
+  background: rgba(12, 21, 28, 0.94);
 }

@@ -19,6 +19,7 @@ dist/
 !.env.example
 !infra/.env.example
 !frontend/.env.vercel.example
+!frontend/.env.mock
 
 # Local data
 storage/postgres/
